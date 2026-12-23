@@ -23,7 +23,7 @@ Also, arp only works for devices you have seen previously, so you could easily m
 
 - **Multi-threaded scanning** for fast network discovery
 - **CIDR notation support** - scan any subnet size (e.g., `/24`, `/16`, `/25`)
-- **All Raspberry Pi models supported** - Pi 1, 2, 3, 4, 5, Zero, Zero W, Zero 2 W, Pi 400
+- **All Raspberry Pi models supported** - Pi 1, 2, 3, 4, 5, Zero, Zero W, Zero 2 W, Pi 400, Compute Module 4/5
 - **Modern Python 3.8+** with improved error handling
 - **Cross-platform** - works on Linux, macOS, and Windows
 
@@ -80,15 +80,22 @@ Found pi: 192.168.1.137
 
 ## Supported Raspberry Pi Models
 
-- **Raspberry Pi 1** - b8:27:eb MAC prefix
-- **Raspberry Pi 2** - b8:27:eb MAC prefix
-- **Raspberry Pi 3** - b8:27:eb, dc:a6:32 MAC prefixes
-- **Raspberry Pi 4** - e4:5f:01, dc:a6:32 MAC prefixes
-- **Raspberry Pi 5** - dc:a6:32 MAC prefix
-- **Raspberry Pi Zero** - b8:27:eb MAC prefix
-- **Raspberry Pi Zero W** - dc:a6:32 MAC prefix
-- **Raspberry Pi Zero 2 W** - dc:a6:32 MAC prefix
-- **Raspberry Pi 400** - e4:5f:01 MAC prefix
+Detection uses all IEEE-registered Raspberry Pi MAC address blocks (MA-L 24-bit, MA-M 28-bit, MA-S 36-bit):
+
+| OUI Prefix | Type | Models |
+|------------|------|--------|
+| `b8:27:eb` | MA-L | Pi 1, 2, 3, Zero, Zero W |
+| `dc:a6:32` | MA-L | Pi 3, Zero W, Pi 5, Zero 2 W |
+| `e4:5f:01` | MA-L | Pi 4, 400 |
+| `28:cd:c1` | MA-L | Compute Module 4 |
+| `2c:cf:67` | MA-L | (legacy / newer blocks) |
+| `88:a2:9e` | MA-L | (newer compute modules) |
+| `98:fe:54` | MA-L | (older blocks) |
+| `d8:3a:dd` | MA-L | (newer blocks) |
+| `f0:40:af:9` | MA-M | (extended allocation) |
+| `8c:1f:64:34:a` | MA-S | (small assignment) |
+
+Source: [IEEE RAEUI registries](https://standards-oui.ieee.org/) and the [Raspberry Pi MAC address whitepaper](https://pip-assets.raspberrypi.com/categories/685-app-notes-guides-whitepapers/documents/RP-003474-WP-3-Changing%20MAC%20addresses.pdf).
 
 ## Troubleshooting
 

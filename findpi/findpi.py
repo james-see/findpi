@@ -14,6 +14,38 @@ from getmac import get_mac_address
 
 from .__version__ import __version__
 
+# --- Raspberry Pi OUI registry ---
+# All IEEE-registered MAC address prefixes for Raspberry Pi devices.
+# Covers MA-L (24-bit), MA-M (28-bit), and MA-S (36-bit) allocations.
+# Source: https://standards-oui.ieee.org/ (checked 2026-12-22)
+PI_OUI_PREFIXES = {
+    # MA-L (24-bit) -- Raspberry Pi Foundation / Trading Ltd
+    "b8:27:eb",  # Raspberry Pi Foundation -- Pi 1, 2, 3, Zero, Zero W
+    "dc:a6:32",  # Raspberry Pi Trading -- Pi 3, Zero W, Pi 5, Zero 2 W
+    "e4:5f:01",  # Raspberry Pi Trading -- Pi 4, 400
+    "28:cd:c1",  # Raspberry Pi Trading -- Compute Module 4
+    "2c:cf:67",  # Raspberry Pi Trading -- legacy
+    "88:a2:9e",  # Raspberry Pi Trading -- newer compute modules
+    "98:fe:54",  # Raspberry Pi Trading -- older
+    "d8:3a:dd",  # Raspberry Pi Trading -- new
+    # MA-M (28-bit)
+    "f0:40:af:9",  # Raspberry Pi Trading -- extended allocation
+    # MA-S (36-bit)
+    "8c:1f:64:34:a",  # Raspberry Pi Trading -- small assignment
+}
+
+
+def is_pi_mac(mac: str) -> bool:
+    """Return True if *mac* begins with a known Raspberry Pi OUI.
+
+    Handles all prefix lengths (24-bit, 28-bit, 36-bit) by stripping
+    colons and comparing hex prefixes.  Case-insensitive.
+    """
+    if not mac:
+        return False
+    mac_hex = mac.lower().replace(":", "")
+    return any(mac_hex.startswith(p.replace(":", "")) for p in PI_OUI_PREFIXES)
+
 
 def getInput(currentip, thread_count):
     """
@@ -130,16 +162,8 @@ def ThreadId(ipaddress, macaddress):
     The thread function that gets called from checkMacs to ensure timeout.
     """
     macaddress = get_mac_address(ip=ipaddress)
-    if macaddress:
-        mac_lower = str(macaddress.lower())
-        # Raspberry Pi MAC address prefixes for all models
-        pi_prefixes = [
-            "b8:27:eb",  # Raspberry Pi 1, 2, 3, Zero (original)
-            "dc:a6:32",  # Raspberry Pi 3, Zero W, Pi 5, Zero 2 W
-            "e4:5f:01",  # Raspberry Pi 4, 400
-        ]
-        if any(prefix in mac_lower for prefix in pi_prefixes):
-            print(f"Found pi: {ipaddress}")
+    if macaddress and is_pi_mac(macaddress):
+        print(f"Found pi: {ipaddress}")
 
 
 def checkMacs(ip_address):
@@ -163,7 +187,6 @@ logo = r"""
  |  __|   | | | . ` | |  | |  ___/ | |
  | |     _| |_| |\  | |__| | |    _| |_
  |_|    |_____|_| \_|_____/|_|   |_____|
-
 """
 
 
